@@ -23,17 +23,33 @@ interface HealthState {
   error: string | null;
 }
 
-export function CrystalPeopleApp() {
+interface CrystalPeopleAppProps {
+  initialEmployees?: Employee[];
+  initialReviews?: Review[];
+  initialHealth?: HealthState;
+}
+
+export function CrystalPeopleApp({
+  initialEmployees,
+  initialReviews,
+  initialHealth,
+}: CrystalPeopleAppProps) {
   const [sessionUser, setSessionUser] = useState<DemoSessionUser | null>(null);
-  const [employees, setEmployees] = useState<Employee[]>(SEED_EMPLOYEES);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [health, setHealth] = useState<HealthState>({
-    supabaseConfigured: false,
-    supabaseSchemaReady: false,
-    geminiConfigured: false,
-    error: null,
-  });
+  const [employees, setEmployees] = useState<Employee[]>(
+    initialEmployees && initialEmployees.length > 0
+      ? initialEmployees
+      : SEED_EMPLOYEES
+  );
+  const [reviews, setReviews] = useState<Review[]>(initialReviews ?? []);
+  const [loading, setLoading] = useState(!initialHealth);
+  const [health, setHealth] = useState<HealthState>(
+    initialHealth ?? {
+      supabaseConfigured: false,
+      supabaseSchemaReady: false,
+      geminiConfigured: false,
+      error: null,
+    }
+  );
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -67,8 +83,10 @@ export function CrystalPeopleApp() {
   }, []);
 
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    if (!initialHealth) {
+      void loadAll();
+    }
+  }, [initialHealth, loadAll]);
 
   function handleReviewSaved(saved: Review) {
     setReviews((prev) => {
@@ -127,6 +145,7 @@ export function CrystalPeopleApp() {
           employees={employees}
           supabaseReady={supabaseReady}
           geminiReady={health.geminiConfigured}
+          checking={loading}
           onSelectUser={(user) => setSessionUser(user)}
         />
       </div>

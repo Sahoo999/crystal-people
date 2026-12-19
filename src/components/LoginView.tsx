@@ -19,6 +19,7 @@ interface LoginViewProps {
   employees: Employee[];
   supabaseReady: boolean;
   geminiReady: boolean;
+  checking?: boolean;
   onSelectUser: (user: DemoSessionUser) => void;
 }
 
@@ -28,6 +29,7 @@ export function LoginView({
   employees,
   supabaseReady,
   geminiReady,
+  checking = false,
   onSelectUser,
 }: LoginViewProps) {
   const [query, setQuery] = useState("");
@@ -87,23 +89,35 @@ export function LoginView({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${
-                supabaseReady
+                checking
+                  ? "border-slate-200 bg-slate-100 text-slate-600"
+                  : supabaseReady
                   ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                   : "border-amber-200 bg-amber-50 text-amber-700"
               }`}
             >
               <Database className="h-3.5 w-3.5" />
-              {supabaseReady ? "Supabase Connected" : "Supabase Setup Needed"}
+              {checking
+                ? "Checking Supabase…"
+                : supabaseReady
+                ? "Supabase Connected"
+                : "Supabase Setup Needed"}
             </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${
-                geminiReady
+                checking
+                  ? "border-slate-200 bg-slate-100 text-slate-600"
+                  : geminiReady
                   ? "border-teal-200 bg-teal-50 text-teal-700"
                   : "border-amber-200 bg-amber-50 text-amber-700"
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
-              {geminiReady ? "Gemini AI Ready" : "Gemini Key Missing"}
+              {checking
+                ? "Checking Gemini…"
+                : geminiReady
+                ? "Gemini AI Ready"
+                : "Gemini Key Missing"}
             </span>
           </div>
         </div>
